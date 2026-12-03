@@ -1,14 +1,14 @@
 {
-  "version": "1.7.9",
-  "tag": "v1.7.9",
-  "date": "2026-12-02",
-  "notes": "# 鲨鱼剧场 v1.7.9（PC + Android）\n\n## 采集源大扫除：54 个候选 → 只留 8 个能出画面的\n\n这一版没加功能，只做一件最该做的事：**把死掉的采集源清出去**。\n\n### 怎么判定\"真的不能用\"\n\n旧结论（`采集源清单.txt`）是**单次测试**：碰到 TLS 被重置 / 连接被重置就直接判死。\n但客户端里 `Net.fetch` 对失败过的主机**会用宽松 TLS 再试一次**，不少\"TLS 被重置\"的源\n在 App 里其实能用。所以这次按客户端的口径复测：\n\n- **3 轮 × 3 个关键词**（凡人修仙传 / 庆余年 / 狂飙），每轮先正常校验证书，\n  失败再走宽松 TLS —— 和客户端完全一样的路径\n- 只有**一轮都没成功**才剔除（\"测几次都用不了\"才算死）\n- 再核一遍播放地址：`vod_play_url` 里要有 `.m3u8`，并且真去拉一次头部看是不是 `#EXTM3U`\n\n### 留下的 8 个\n\n| 源 | 接口耗时 | 「凡人修仙传」命中 | 分类数 | 播放 |\n|---|---|---|---|---|\n| 优速🔥 | 0.62 s | 8 | 11 | 走 NSYS 解析器 |\n| 非凡直连 | 0.72 s | 3 | 31 | 直链 m3u8 |\n| 无尽资源 | 0.90 s | 4 | 63 | 直链 m3u8 |\n| 西瓜 | 0.99 s | 2 | 43 | 直链 m3u8 |\n| 火狐采集 | 1.34 s | 5 | 48 | 直链 m3u8 |\n| 量子资源 | 1.60 s | 20 | 40 | 直链 m3u8 |\n| 淘片采集 | 1.93 s | 2 | 30 | 直链 m3u8 |\n| 360 | 2.30 s | 11 | 51 | 直链 m3u8 |\n\n首页 6 个源换成其中最快的（优速🔥 / 非凡直连 / 无尽资源 / 西瓜 / 火狐采集 / 量子资源），\n联想用前 4 个。每源的分类表（`type_map.json`）也一起刷新了，首页/分类页才不会空。\n\n### 剔除的 46 个\n\n| 原因 | 数量 |\n|---|---|\n| DNS 解析失败（域名没了） | 11 |\n| TCP 连不上 / 超时 | 8 |\n| TLS 被重置（**网络层干扰，换网络可能恢复**） | 9 |\n| 连接被重置 | 6 |\n| Cloudflare 403 挑战 | 5 |\n| 返回的不是 JSON | 4 |\n| 域名已停放 | 1 |\n| 接口通但播放地址是 qq/爱奇艺/bilibili 播放页、没有配套解析器（建安） | 1 |\n| 其它（404 / SSL 错误） | 1 |\n\n> 「TLS 被重置」那 9 个大概率没死，是本地网络对海外站点的干扰。以后网络环境变了\n> （挂代理 / 换线路），重跑一次 `PC播放器/refresh_sources.py --apply` 就能把它们重新纳进来 ——\n> 这个脚本已经入库，判定口径和客户端一致。\n\n## 顺手修的\n\n- `check_sources.py` 在 GBK 控制台下打印源名（含 🔥）会 `UnicodeEncodeError` 崩在最后一行\n- `rules.json` 的 `versionCode` 改成日期式（`2026120201`），避免脚本写回时反而变小\n\n## 验证\n\n| 项 | 结果 |\n|---|---|\n| 多轮复测 | ✓ 54 个候选 × 3 轮：8 个可用、45 个全失败、1 个仅接口 |\n| 端到端拉流 | ✓ 西瓜 / 无尽资源 / 360 / 淘片 首片 `#EXTM3U`；优速走 NSYS 解析 |\n| PC 端（`check_sources.py`） | ✓ 8 个源里 6 个当场可用（2 个瞬时超时，重跑即回） |\n| Android 内置自检 | ✓ 搜索「暗河传」21 条 / **8 个源** / 6.0 s；解析直链 → 探测 505 分片 → 首片 425 KB |\n| Android 首页 | ✓ 电影/剧集/动漫/综艺 分区都有数据，轮播来自量子资源 |\n| `:core` 全量单测 | ✓ 185 个用例，0 失败（含\"首页源必须在 rules.json 里\"的护栏） |\n\n## 版本\n\n- Android：`versionCode 21` / `versionName 1.7.9`\n- PC：`shayu/version.py` → `1.7.9`\n- 发布仓库：<https://github.com/2436136932/S-V-R/releases/tag/v1.7.9>",
-  "win_url": "https://github.com/2436136932/S-V-R/releases/download/v1.7.9/SharkVideo-1.7.9-win64.zip",
-  "win_size": 67394914,
-  "win_sha256": "bf2dd495b3bb6d49e4a415c1df105f201f6467db3544c1f914dc401288f484cd",
-  "android_url": "https://github.com/2436136932/S-V-R/releases/download/v1.7.9/sharkvideo-android-1.7.9.apk",
-  "android_size": 8866429,
-  "android_sha256": "878c55a0fd02ac90e834db97f6ba6bfcd64db86d36177401651e287de68b956a",
-  "android_name": "sharkvideo-android-1.7.9.apk",
-  "page_url": "https://github.com/2436136932/S-V-R/releases/tag/v1.7.9"
+  "version": "1.7.10",
+  "tag": "v1.7.10",
+  "date": "2026-12-03",
+  "notes": "# 鲨鱼剧场 v1.7.10（PC + Android）\n\n## 修：更新时\"下载失败：Required SETTINGS preface not received\"\n\n这句报错**不是包坏了**，是 HTTP/2 的握手抱怨。\n\n### 为什么会这样\n\n- OkHttp（Android）默认会通过 TLS 的 **ALPN** 和服务器协商成 **HTTP/2**，之后它会等服务器先发\n  一个 `SETTINGS` 帧；\n- GitHub 的更新包不在 `github.com`，而是 302 到 **`objects.githubusercontent.com`**；\n- 国内网络里，运营商/透明代理/分应用代理（Clash 之类）经常在 TLS 之后**只给 HTTP/1.1 的响应**，\n  或者直接塞一个劫持页；\n- 于是客户端按 h2 等 `SETTINGS`，对面给的是 1.1 的报文头 —— 对不上，就抛\n  `Required SETTINGS preface not received`。\n\n所以它**时好时坏**：走直连/换个出口就正常，走了被改造的线路就失败。包本身一直是好的\n（sha256 校验都在，失败只会丢弃半截文件）。\n\n### 怎么修的\n\n| 端 | 改动 |\n|---|---|\n| Android | 检查/下载两个 OkHttpClient **都锁 `Protocol.HTTP_1_1`**（GitHub 完整支持 1.1，下 8 MB 也用不到 h2 多路复用）；下载失败**自动重试 3 次**：删半截文件 → `connectionPool.evictAll()` 换新连接 → 退避 0.5s / 1s |\n| PC | `download()` 拆成\"下载一次 + 校验\"，外面套 3 次重试（同样删半截文件 + 退避 0.8s / 1.6s）；请求带 `Connection: close`，每次都用新连接，不复用可能已被改坏的长连接 |\n\nPC 那边用 `requests`（本来就是 HTTP/1.1），不会出现 `SETTINGS` 字样，但同样会被中间层\n中途掐断（`ChunkedEncodingError` / `Connection aborted`），所以**重试对两端都有用**。\n\n用户看到的行为变化：点「更新」后如果第一条连接被掐，**界面上不再直接报错**，而是自己悄悄重来；\n只有 3 次都失败才提示（提示文案不变，仍可手动点「重试」）。\n\n## 验证\n\n| 项 | 结果 |\n|---|---|\n| PC `test_update.py` | ✓ **178 项全过**（新增 4 项：断一次 → 第 2 次成功且 hits==2；一直断 → 试满 3 次才抛） |\n| 新增测试构造 | 本地 HTTP server 的 `_FlakyHandler`：第一次请求直接 close 连接，模拟中间层截断 |\n| Android 编译 | ✓ `:app:assembleRelease` 通过；`:core` 185 项单测不受影响 |\n| sha256 校验 | ✓ 重试成功也要过校验，坏包仍然丢弃 |\n\n## 版本\n\n- Android：`versionCode 22` / `versionName 1.7.10`\n- PC：`shayu/version.py` → `1.7.10`\n- 发布仓库：<https://github.com/2436136932/S-V-R/releases/tag/v1.7.10>",
+  "win_url": "https://github.com/2436136932/S-V-R/releases/download/v1.7.10/SharkVideo-1.7.10-win64.zip",
+  "win_size": 67395870,
+  "win_sha256": "f1f156cbace2fa27ed7233015245f66239dd6faea34c719418ceb0a28620a2c9",
+  "android_url": "https://github.com/2436136932/S-V-R/releases/download/v1.7.10/sharkvideo-android-1.7.10.apk",
+  "android_size": 8867085,
+  "android_sha256": "c70f9e8225a9f90c8ea3ac1cb6512aa8bdaa6249c7ed0a30b638f93fa3208a5d",
+  "android_name": "sharkvideo-android-1.7.10.apk",
+  "page_url": "https://github.com/2436136932/S-V-R/releases/tag/v1.7.10"
 }
